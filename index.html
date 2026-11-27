@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0a0d12" />
+    <title>ULTIMATE FOOTBALL</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="loading-screen" class="overlay-screen active">
+        <div class="brand-badge">PHASE 1-2 // ENGINE & PITCH</div>
+        <h1 class="game-title">ULTIMATE <span>FOOTBALL</span></h1>
+        <div class="loader-bar">
+          <div id="loader-progress" class="loader-fill"></div>
+        </div>
+        <p id="loading-text" class="sub-text">3Dスタジアムとピッチを構築中...</p>
+      </div>
+
+      <div id="title-screen" class="overlay-screen">
+        <div class="title-card">
+          <div class="brand-badge">3D WEB SOCCER PROJECT</div>
+          <h1 class="game-title">ULTIMATE <span>FOOTBALL</span></h1>
+          <p class="sub-text">
+            3Dスタジアム・物理ボール・人型選手モデル・パス＆シュート・ゴール判定を実装中
+          </p>
+          <button id="btn-enter-pitch" class="btn-primary">
+            PITCH VIEW / プレイ開始
+          </button>
+        </div>
+      </div>
+
+      <div id="hud-layer" class="hud-layer hidden">
+        <header class="hud-top">
+          <div class="scoreboard">
+            <span class="team-tag home">HOME</span>
+            <strong id="score-home">0</strong>
+            <span class="score-sep">-</span>
+            <strong id="score-away">0</strong>
+            <span class="team-tag away">AWAY</span>
+          </div>
+          <div class="hud-status">
+            <span class="status-dot"></span>
+            <span id="match-status-text">KICKOFF READY</span>
+            <span id="fps-counter" class="fps-badge">60 FPS</span>
+          </div>
+          <button id="btn-back-title" class="btn-secondary">タイトルへ</button>
+        </header>
+
+        <div id="goal-banner" class="goal-banner hidden">GOAL!!</div>
+
+        <div class="hud-guide">
+          <p><strong>PC:</strong> WASD/矢印=移動 | Shift=ダッシュ | J/Z=パス | K/X=シュート | L/C=ロング | Q/E=切替 | R=リセット</p>
+          <p><strong>スマホ:</strong> 左スティックで移動、右下ボタンでパス・シュート・ダッシュ・切替</p>
+        </div>
+
+        <footer class="hud-bottom">
+          <div id="stick-zone" class="stick-zone">
+            <div id="stick-base" class="stick-base">
+              <div id="stick-knob" class="stick-knob"></div>
+            </div>
+          </div>
+
+          <div class="pad-right">
+            <div class="pad-row">
+              <button id="btn-switch" class="action-btn small">切替</button>
+              <button id="btn-dash" class="action-btn small">ダッシュ</button>
+              <button id="btn-cam" class="action-btn small">カメラ</button>
+            </div>
+            <div class="pad-row">
+              <button id="btn-pass" class="action-btn">パス</button>
+              <button id="btn-loft" class="action-btn">ロング</button>
+              <button id="btn-shoot" class="action-btn accent">シュート</button>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <div id="error-banner" class="error-banner hidden"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
