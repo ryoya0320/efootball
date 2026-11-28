@@ -14,3 +14,4 @@ export class App {
         this.game = new Game(container);
     }
 }
+console.log("APP START");
