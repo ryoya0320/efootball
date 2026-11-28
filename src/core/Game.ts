@@ -127,3 +127,7 @@ export class Game {
     };
 
 }
+import { Goal } from "../stadium/Goal";
+import { Stadium } from "../stadium/Stadium";
+import { FieldLines } from "../stadium/FieldLines";
+import { MobileHUD } from "../ui/MobileHUD";
