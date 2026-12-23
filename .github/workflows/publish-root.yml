@@ -1,0 +1,57 @@
+name: Publish built game to main
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - index.html
+      - assets/**
+      - players/**
+      - favicon.svg
+      - .nojekyll
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-built-root
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Copy the production build to the repository root
+        run: |
+          rm -rf assets players
+          cp dist/index.html index.html
+          cp -R dist/assets assets
+          cp -R dist/players players
+          cp dist/favicon.svg favicon.svg
+          touch .nojekyll
+
+      - name: Commit the published build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets players favicon.svg .nojekyll
+          if git diff --cached --quiet; then
+            echo "Published build already matches main"
+            exit 0
+          fi
+          git commit -m "Publish built game for GitHub Pages"
+          git push origin HEAD:main
