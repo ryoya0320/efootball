@@ -17,6 +17,7 @@ export interface MatchResult {
   goalsFor: number;
   goalsAgainst: number;
   result: "win" | "draw" | "loss";
+  scorers: string[];
 }
 
 interface AiDef {
@@ -55,9 +56,13 @@ export class MatchGame {
   controlled: Athlete | null = null;
   freeze = 0;
   message = "";
-  onHud?: (text: { time: string; score: string; hint: string }) => void;
+  onHud?: (text: { time: string; score: string; hint: string; player: string; stamina: number; half: string }) => void;
   onEnd?: (result: MatchResult) => void;
   private kickoffTeam: 0 | 1 = 0;
+  private half: 1 | 2 = 1;
+  private switchLock = 0;
+  private scorers: string[] = [];
+  private pendingHalfMessage = "";
   private lastTouch: 0 | 1 = 0;
   private foulLock = 0;
   private shotLock = 0;
@@ -84,6 +89,10 @@ export class MatchGame {
     this.running = true;
     this.paused = false;
     this.kickoffTeam = 0;
+    this.half = 1;
+    this.switchLock = 0;
+    this.scorers = [];
+    this.pendingHalfMessage = "";
     this.resetKickoff("キックオフ");
     this.sfx.whistle();
   }
@@ -190,6 +199,7 @@ export class MatchGame {
     if (taker) {
       taker.setPos(this.kickoffTeam === 0 ? 0 : 0, this.kickoffTeam === 0 ? -0.8 : 0.8);
       this.owner = taker;
+      this.controlled = taker;
       this.holdBall(taker);
     }
   }
@@ -203,6 +213,10 @@ export class MatchGame {
     this.controls.sampleKeyboard();
     if (this.freeze > 0) {
       this.freeze -= dt;
+      if (this.freeze <= 0 && this.pendingHalfMessage) {
+        this.message = this.pendingHalfMessage;
+        this.pendingHalfMessage = "";
+      }
       this.followCamera(dt);
       this.emitHud();
       return;
@@ -212,6 +226,18 @@ export class MatchGame {
     this.foulLock = Math.max(0, this.foulLock - dt);
     this.shotLock = Math.max(0, this.shotLock - dt);
     this.pickupLock = Math.max(0, this.pickupLock - dt);
+    this.switchLock = Math.max(0, this.switchLock - dt);
+
+    if (this.half === 1 && this.timeLeft <= MATCH_SECONDS / 2) {
+      this.half = 2;
+      this.kickoffTeam = 1;
+      this.pendingHalfMessage = "後半キックオフ";
+      this.resetKickoff("ハーフタイム");
+      this.freeze = 2.2;
+      this.sfx.whistle();
+      this.emitHud();
+      return;
+    }
 
     this.pickControlled();
     this.updateUser(dt);
@@ -228,8 +254,13 @@ export class MatchGame {
 
   private pickControlled(): void {
     const home = this.players.filter((p) => p.team === 0);
+    if (this.controls.consumeSwitch() && !(this.owner && this.owner.team === 0)) {
+      this.switchToNext(home);
+    }
     if (this.owner && this.owner.team === 0) {
       this.controlled = this.owner;
+    } else if (this.switchLock > 0 && this.controlled && this.controlled.team === 0) {
+      // Keep the manually chosen player briefly so the switch is readable.
     } else {
       let best = home[1];
       let bestD = Infinity;
@@ -244,6 +275,16 @@ export class MatchGame {
       this.controlled = best;
     }
     for (const p of this.players) p.ring.visible = p === this.controlled;
+  }
+
+  private switchToNext(home: Athlete[]): void {
+    const candidates = home
+      .filter((p) => !p.isGK && p !== this.controlled)
+      .sort((a, b) => dist(a, this.ball.position.x, this.ball.position.z) - dist(b, this.ball.position.x, this.ball.position.z));
+    if (!candidates.length) return;
+    this.controlled = candidates[0];
+    this.switchLock = 1.4;
+    this.message = `${candidates[0].name} に切替`;
   }
 
   private updateUser(dt: number): void {
@@ -435,11 +476,12 @@ export class MatchGame {
     const spread = (1 - p.stats.sht / 120) * 3.4;
     const tx = THREE.MathUtils.clamp(p.x * 0.2 + (Math.random() - 0.5) * spread, -GOAL_HALF_WIDTH + 0.3, GOAL_HALF_WIDTH - 0.3);
     const power = 20 + p.stats.sht / 8;
-    const loft = Math.abs(p.z - goalZ) > 14 ? 4.2 : 2.4;
-    this.releaseBall(p, tx, goalZ, power, loft);
+    const driven = this.controls.sprint;
+    const loft = driven ? 1.1 : Math.abs(p.z - goalZ) > 14 ? 4.2 : 2.4;
+    this.releaseBall(p, tx, goalZ, driven ? power + 3 : power, loft);
     this.shotLock = 0.4;
     this.pickupLock = 0.35;
-    this.message = "シュート";
+    this.message = driven ? "低いシュート" : "シュート";
     this.sfx.kick();
   }
 
@@ -545,8 +587,11 @@ export class MatchGame {
   private goal(team: 0 | 1): void {
     if (team === 0) this.scoreHome += 1;
     else this.scoreAway += 1;
+    const scorer = this.players.find((p) => p.team === team && !p.isGK && dist(p, this.ball.position.x, this.ball.position.z) < 8);
+    const label = scorer ? scorer.name : team === 0 ? "ORBIT" : "RED";
+    this.scorers.push(`${team === 0 ? "ORBIT" : "RED"}　${label}`);
     this.kickoffTeam = team === 0 ? 1 : 0;
-    this.message = team === 0 ? "ゴール！" : "失点…";
+    this.message = team === 0 ? `ゴール！　${label}` : `失点…　${label}`;
     this.sfx.goal();
     this.resetKickoff(this.message);
   }
@@ -616,12 +661,18 @@ export class MatchGame {
   }
 
   private emitHud(): void {
-    const m = Math.floor(this.timeLeft / 60);
-    const s = Math.floor(this.timeLeft % 60);
+    const halfLen = MATCH_SECONDS / 2;
+    const elapsed = this.half === 1 ? halfLen - this.timeLeft : MATCH_SECONDS - this.timeLeft;
+    const shown = Math.max(0, Math.min(halfLen, elapsed));
+    const m = Math.floor(shown / 60);
+    const s = Math.floor(shown % 60);
     this.onHud?.({
       time: `${m}:${s.toString().padStart(2, "0")}`,
       score: `${this.scoreHome}  -  ${this.scoreAway}`,
       hint: this.message,
+      player: this.controlled?.name ?? "",
+      stamina: this.controlled?.stamina ?? 1,
+      half: this.half === 1 ? "前半" : "後半",
     });
   }
 
@@ -630,7 +681,7 @@ export class MatchGame {
     this.sfx.whistle();
     const result: MatchResult["result"] =
       this.scoreHome > this.scoreAway ? "win" : this.scoreHome < this.scoreAway ? "loss" : "draw";
-    this.onEnd?.({ goalsFor: this.scoreHome, goalsAgainst: this.scoreAway, result });
+    this.onEnd?.({ goalsFor: this.scoreHome, goalsAgainst: this.scoreAway, result, scorers: this.scorers });
   }
 
   private closest(list: Athlete[], x: number, z: number): Athlete {
