@@ -117,6 +117,7 @@
   .coinBar{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#3a2c05,#241a02);
     border:1.5px solid #ffd94d;border-radius:999px;padding:5px 16px 5px 8px;color:#ffe98a;font-weight:900;font-size:17px;
     box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
+  .coinVal{font-size:23px;line-height:1}
   .coinIcon{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
     background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd94d 45%,#c98a00 90%);color:#7a5200;font-size:13px;font-weight:900;
     border:2px solid #ffe98a;box-shadow:inset 0 -2px 4px rgba(122,82,0,.6)}
@@ -725,7 +726,7 @@
   <div id="chargeWrap"><div id="charge"></div></div>
   <div id="staminaWrap"><div id="stamina"></div></div>
   <div id="ctrlName"></div>
-  <div id="version">v1.1.0</div>
+  <div id="version">v1.1.1</div>
 </div>
 
 <div id="stickZone" class="hidden"></div>
@@ -743,8 +744,8 @@
       <div class="homeLeft">
         <h1 class="title">STRIKER <span class="accent">3D</span></h1>
         <div class="subtitle">7 対 7 ・ 3Dサッカー</div>
-        <span class="coinBar"><span class="coinIcon">C</span><span class="coinVal">0</span></span>
-        <div id="homeVersion">v1.1.0</div>
+        <span class="coinBar"><span class="coinIcon">C</span><span class="coinVal">∞</span></span>
+        <div id="homeVersion">v1.1.1</div>
       </div>
       <div>
         <div class="menuGrid">
@@ -809,7 +810,7 @@
   <div class="panel panelWide">
     <div class="panelHead">
       <h2 class="panelTitle">ガチャ<small>PLAYER SCOUT</small></h2>
-      <span class="coinBar"><span class="coinIcon">C</span><span class="coinVal">0</span></span>
+      <span class="coinBar"><span class="coinIcon">C</span><span class="coinVal">∞</span></span>
       <button class="closeBtn" data-close="gachaOverlay" aria-label="とじる">✕</button>
     </div>
     <div class="bannerTabs" id="bannerTabs">
@@ -863,7 +864,7 @@
   <div class="panel panelWide">
     <div class="panelHead">
       <h2 class="panelTitle">コレクション<small id="collCount">0 / 0</small></h2>
-      <span class="coinBar"><span class="coinIcon">C</span><span class="coinVal">0</span></span>
+      <span class="coinBar"><span class="coinIcon">C</span><span class="coinVal">∞</span></span>
       <button class="closeBtn" data-close="collectionOverlay" aria-label="とじる">✕</button>
     </div>
     <div class="filterRow" id="collPosFilter">
@@ -1760,7 +1761,7 @@ function endHalf(){
     var reward=matchRewardCoins();
     $("resultStats").innerHTML=
       "シュート YOU "+G.shots[0]+"本 / CPU "+G.shots[1]+"本<br>ボール支配率 YOU "+poss+"%"+
-      "<br><span style=\"color:#ffe98a\">+"+reward+" コイン獲得!（所持 "+save.coins.toLocaleString()+"）</span>";
+      "<br><span style=\"color:#ffe98a\">+"+reward+" コイン獲得!（所持 ∞）</span>";
     $("resultOverlay").classList.remove("hidden");
     if(G.score[0]>G.score[1]){sCheer();fireConfetti(0,0,0);}
   }
@@ -2589,7 +2590,7 @@ var save=null;
 function defaultSave(){
   var owned={};
   STARTER_SQUAD.forEach(function(id){owned[id]={lv:1,count:1};});
-  return {v:2,coins:3000,owned:owned,pity:0,pityByBanner:{std:0,fp:0,show:0,epic:0,big:0},squad:STARTER_SQUAD.slice(),totalPulls:0};
+  return {v:2,coins:3000,coinsInfinite:true,owned:owned,pity:0,pityByBanner:{std:0,fp:0,show:0,epic:0,big:0},squad:STARTER_SQUAD.slice(),totalPulls:0};
 }
 function loadSave(){
   try{
@@ -2599,6 +2600,7 @@ function loadSave(){
     if(!s||typeof s!=="object")return defaultSave();
     var d=defaultSave();
     if(typeof s.coins==="number"&&isFinite(s.coins))d.coins=Math.max(0,Math.floor(s.coins));
+    d.coinsInfinite=true; // v1.1.1: coins are infinite; collection/squad/pity migrate as-is
     if(s.owned&&typeof s.owned==="object"){
       d.owned={};
       Object.keys(s.owned).forEach(function(id){
@@ -2638,13 +2640,14 @@ function effOvr(c){return c.ovr+(cardLv(c.id)-1)*2+(isFeaturedFP(c)?2:0);}
 function effStat(c,k){return Math.min(99,c.stats[k]+(cardLv(c.id)-1)*2+(isFeaturedFP(c)?3:0));}
 function ownedCount(){return Object.keys(save.owned).length;}
 function refreshCoins(){
-  document.querySelectorAll(".coinVal").forEach(function(el){el.textContent=save.coins.toLocaleString();});
+  save.coinsInfinite=true;
+  document.querySelectorAll(".coinVal").forEach(function(el){el.textContent="∞";});
   var T=TYPES[currentBanner],pity=save.pityByBanner[currentBanner]||0;
   var pl=$("pityLeft"); if(pl)pl.textContent=(30-pity);
   var pf=$("pityFill"); if(pf)pf.style.width=(pity/30*100)+"%";
   var p1=$("pull1Btn"),p10=$("pull10Btn");
-  if(p1)p1.disabled=save.coins<T.cost1;
-  if(p10)p10.disabled=save.coins<T.cost10;
+  if(p1)p1.disabled=false; // infinite coins: pulls never block
+  if(p10)p10.disabled=false;
 }
 
 /* ----- card art (stylized SVG player) ----- */
@@ -2971,15 +2974,14 @@ function pullOne(forceTop){
   }else{
     var o=save.owned[c.id]; o.count++;
     if(o.lv<5){o.lv++; dupText="Lv."+o.lv+" UP!";}
-    else{refund={std:30,fp:50,show:70,epic:120,big:250}[c.type]; save.coins+=refund; dupText="+"+refund+" コイン";}
+    else{refund={std:30,fp:50,show:70,epic:120,big:250}[c.type]; dupText="+"+refund+" コイン";}
   }
   return {card:c,isNew:isNew,dupText:dupText,refund:refund};
 }
 function doPull(n){
   var T=TYPES[currentBanner];
-  var cost=n===10?T.cost10:T.cost1;
-  if(save.coins<cost){$("gachaMsg").textContent="コインが足りないよ。試合で稼ごう!";return;}
-  save.coins-=cost;
+  save.coinsInfinite=true; // infinite coins: never deduct, never block
+  $("gachaMsg").textContent="";
   var results=[];
   for(var i=0;i<n;i++){
     var force=false;
@@ -3276,7 +3278,7 @@ function skillBonus(p,type){
 function matchRewardCoins(){
   var win=G.score[0]>G.score[1],draw=G.score[0]===G.score[1];
   var coins=(win?300:draw?150:80)+G.score[0]*50+(G.score[1]===0?100:0);
-  save.coins+=coins; persist(); refreshCoins();
+  save.coinsInfinite=true; persist(); refreshCoins();
   return coins;
 }
 /* ----- panel wiring ----- */
