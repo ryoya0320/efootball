@@ -127,6 +127,8 @@ select { background: #0b1c2b; color: var(--text); border: 1px solid var(--line);
 .reveal {
   position: fixed; inset: 0; background: rgba(3, 10, 18, .88); z-index: 20;
   display: grid; place-items: center; pointer-events: auto;
+  overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
 }
 .reveal-stage { text-align: center; position: relative; }
 .reveal-kicker { letter-spacing: .16em; color: var(--muted); }
@@ -144,7 +146,11 @@ select { background: #0b1c2b; color: var(--text); border: 1px solid var(--line);
   animation: spin 0.8s linear infinite;
   filter: blur(0.2px);
 }
-.reveal-summary { width: min(720px, 92vw); background: var(--panel); border-radius: 20px; padding: 16px; }
+.reveal-summary {
+  width: min(720px, 92vw); max-height: calc(100dvh - 24px); overflow: auto;
+  background: var(--panel); border-radius: 20px; padding: 16px 16px 64px;
+}
+.reveal-summary .btn { position: sticky; bottom: 0; margin-top: 12px; }
 .mini { border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
 .mini b, .mini span { display: block; }
 .tag { color: var(--amber) !important; margin-top: 8px !important; }

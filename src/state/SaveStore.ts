@@ -1,7 +1,7 @@
 import { STARTING_COINS, TRAIN_TICKET_XP, DUPE_XP, xpToNext } from "../data/economy";
 import { getFootballer } from "../data/footballers";
 import { getFormation } from "../data/formations";
-import { MAX_LEVEL, effectiveOverall } from "./stats";
+import { MAX_LEVEL, effectiveOverall, positionFit } from "./stats";
 import type { OwnedPlayer, PullResult, Rarity, RoleId, SaveData, SquadState, Tactics } from "../types";
 
 const KEY = "orbit-eleven-save-v1";
@@ -185,14 +185,11 @@ export class SaveStore {
         .sort((a, b) => {
           const da = getFootballer(a.defId);
           const db = getFootballer(b.defId);
-          const fitA = da.position === slotPos ? 20 : 0;
-          const fitB = db.position === slotPos ? 20 : 0;
-          return effectiveOverall(b) + fitB - (effectiveOverall(a) + fitA);
+          const scoreA = positionFit(da.position, slotPos) * 1000 + effectiveOverall(a);
+          const scoreB = positionFit(db.position, slotPos) * 1000 + effectiveOverall(b);
+          return scoreB - scoreA;
         });
-      const pick =
-        candidates.find((o) => getFootballer(o.defId).position === slotPos) ??
-        candidates.find((o) => getFootballer(o.defId).position !== "GK") ??
-        candidates[0];
+      const pick = candidates[0];
       if (pick) {
         next[i] = pick.uid;
         used.add(pick.uid);

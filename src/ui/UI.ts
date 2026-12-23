@@ -225,7 +225,7 @@ export class UI {
     return `
       <section>
         <h2>選手スカウト</h2>
-        <p class="lead">実在の選手名で登場します。能力値とカードデザインはこのゲーム独自のものです。</p>
+        <p class="lead">実在の選手名で登場します。能力値とカード枠はこのゲーム独自のものです。写真の出典は選手画面と写真タブに表示します。</p>
         <ul class="rates">${rates}</ul>
         <p class="hint">10回スカウトはエリート以上が1人以上確定します。重複は経験値になります。</p>
         <div class="cta-row">
