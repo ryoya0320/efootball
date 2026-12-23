@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0620"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#050510"/></linearGradient>
+<linearGradient id="fr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+<radialGradient id="gl" cx=".72" cy=".3" r=".55"><stop offset="0" stop-color="#93c5fd" stop-opacity=".85"/><stop offset="1" stop-color="#93c5fd" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="900" height="1200" fill="url(#bg)"/>
+<rect width="900" height="1200" fill="url(#gl)"/>
+<g opacity=".5" stroke="#93c5fd" stroke-width="3" fill="none">
+<path d="M-50 850 Q450 550 950 800"/><path d="M-50 950 Q450 650 950 900"/><path d="M-50 300 Q450 80 950 260"/>
+</g>
+<g fill="#ffffff" opacity=".8"><circle cx="120" cy="180" r="4"/><circle cx="780" cy="140" r="5"/><circle cx="700" cy="520" r="4"/><circle cx="180" cy="620" r="3"/><circle cx="830" cy="760" r="4"/><circle cx="90" cy="900" r="3"/></g>
+<!-- big bust right -->
+<g>
+<circle cx="640" cy="330" r="150" fill="#c68863"/>
+<path d="M490 320 a150 150 0 0 1 300 0 l0 -40 a150 120 0 0 0 -300 0 z" fill="#171717"/>
+<path d="M470 760 q20 -210 170 -230 q150 20 170 230 z" fill="#dc2626"/>
+<path d="M470 760 q20 -210 170 -230 l0 230 z" fill="#000" opacity=".18"/>
+<text x="640" y="700" font-family="Arial Black,Arial" font-size="110" font-weight="900" fill="#2563eb" text-anchor="middle">8</text>
+</g>
+<!-- action figure left -->
+<g>
+<circle cx="300" cy="560" r="72" fill="#a96b45"/>
+<path d="M228 552 a72 72 0 0 1 144 0 l0 -24 a72 58 0 0 0 -144 0 z" fill="#171717"/>
+<path d="M205 860 q8 -170 95 -190 q87 20 95 190 z" fill="#dc2626"/>
+<path d="M215 700 L90 800" stroke="#a96b45" stroke-width="42" stroke-linecap="round"/>
+<path d="M390 700 L510 610" stroke="#a96b45" stroke-width="42" stroke-linecap="round"/>
+</g>
+<!-- full body small -->
+<g>
+<circle cx="705" cy="845" r="34" fill="#c68863"/>
+<path d="M660 1010 q4 -105 45 -118 q41 13 45 118 z" fill="#dc2626"/>
+<path d="M665 920 L590 975" stroke="#c68863" stroke-width="22" stroke-linecap="round"/>
+<path d="M748 920 L825 870" stroke="#c68863" stroke-width="22" stroke-linecap="round"/>
+<path d="M688 1010 L665 1115" stroke="#222" stroke-width="26" stroke-linecap="round"/>
+<path d="M725 1010 L765 1105" stroke="#222" stroke-width="26" stroke-linecap="round"/>
+<circle cx="790" cy="1125" r="26" fill="#fff"/><path d="M772 1112 l18 13 l18 -13 l-7 24 h-22 z" fill="#111"/>
+</g>
+<rect x="14" y="14" width="872" height="1172" rx="36" fill="none" stroke="url(#fr)" stroke-width="14"/>
+<path d="M250 14 h400 l-28 62 h-344 z" fill="#2563eb"/>
+<text x="450" y="60" font-family="Arial Black,Arial" font-size="40" font-weight="900" font-style="italic" fill="#fff" text-anchor="middle" letter-spacing="3">STANDARD</text>
+<text x="52" y="235" font-family="Arial Black,Arial" font-size="165" font-weight="900" fill="#fff">85</text>
+<text x="60" y="325" font-family="Arial Black,Arial" font-size="82" font-weight="900" fill="#fff">CMF</text>
+<circle cx="118" cy="430" r="52" fill="none" stroke="#93c5fd" stroke-width="7"/>
+<text x="118" y="455" font-family="Arial Black,Arial" font-size="58" font-weight="900" fill="#fff" text-anchor="middle">S</text>
+<text x="55" y="1035" font-family="Arial Black,Arial" font-size="96" font-weight="900" font-style="italic" fill="#fff">Ren</text>
+<text x="58" y="1135" font-size="58" fill="#ffd700" letter-spacing="8">★★★★★</text>
+</svg>
