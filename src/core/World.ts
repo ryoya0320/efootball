@@ -54,6 +54,8 @@ export class World {
     this.camera.lookAt(0, 0, 0);
 
     window.addEventListener("resize", () => this.resize());
+    window.addEventListener("orientationchange", () => this.resize());
+    window.visualViewport?.addEventListener("resize", () => this.resize());
   }
 
   resize(): void {
