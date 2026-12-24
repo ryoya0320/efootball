@@ -31,6 +31,9 @@ export class UI {
     this.handlers = handlers;
     this.root.addEventListener("click", (e) => this.onClick(e));
     this.root.addEventListener("change", (e) => this.onChange(e));
+    this.root.addEventListener("pointermove", (e) => this.onCardTilt(e));
+    this.root.addEventListener("pointerleave", () => this.clearCardTilt());
+    this.root.addEventListener("pointerup", () => this.clearCardTilt());
   }
 
   show(screen: ScreenId): void {
@@ -117,9 +120,13 @@ export class UI {
     await wait(700);
     for (let i = 0; i < results.length; i++) {
       const r = results[i];
-      overlay.innerHTML = this.revealCard(r, i, results.length);
+      const totalWait = r.rarity === "L" ? 1600 : r.rarity === "S" ? 1300 : r.rarity === "E" ? 1000 : 720;
+      const buildup = r.rarity === "N" ? 180 : r.rarity === "R" ? 280 : r.rarity === "E" ? 380 : r.rarity === "S" ? 480 : 620;
       overlay.dataset.rarity = r.rarity;
-      await wait(r.rarity === "L" ? 1600 : r.rarity === "S" ? 1300 : r.rarity === "E" ? 1000 : 720);
+      overlay.innerHTML = this.revealBuildup(r, i, results.length);
+      await wait(buildup);
+      overlay.innerHTML = this.revealCard(r, i, results.length);
+      await wait(totalWait - buildup);
     }
     overlay.innerHTML = `
       <div class="reveal-summary">
@@ -137,18 +144,39 @@ export class UI {
     this.render();
   }
 
+  private revealBuildup(r: PullResult, i: number, total: number): string {
+    const line =
+      r.rarity === "L" ? "レジェンド出現" :
+      r.rarity === "S" ? "スターの鼓動" :
+      r.rarity === "E" ? "エリートの光" :
+      r.rarity === "R" ? "レアの気配" : "スカウト";
+    return `
+      <div class="reveal-stage rarity-${r.rarity} is-buildup">
+        <p class="reveal-kicker">${i + 1} / ${total}　${RARITY_LABEL[r.rarity]}</p>
+        <div class="burst"></div>
+        ${this.revealSparks(r.rarity)}
+        <p class="reveal-call">${line}</p>
+      </div>
+    `;
+  }
+
   private revealCard(r: PullResult, i: number, total: number): string {
     const ovr = overallOf(r.def.stats, r.def.position);
     return `
       <div class="reveal-stage rarity-${r.rarity}">
         <p class="reveal-kicker">${i + 1} / ${total}　${RARITY_LABEL[r.rarity]}</p>
         <div class="burst"></div>
+        ${this.revealSparks(r.rarity)}
         <article class="player-card big rarity-${r.rarity}">
-          ${portraitHtml(r.def.id, r.def.nameJa)}
-          <header><span>${RARITY_LABEL[r.rarity]}</span><b>${ovr}</b></header>
+          ${this.cardChrome(r.rarity)}
+          <div class="card-photo">
+            ${portraitHtml(r.def.id, r.def.nameJa)}
+            <div class="card-rating"><b>${ovr}</b><span>${r.def.position}</span></div>
+          </div>
+          <p class="card-rarity">${RARITY_LABEL[r.rarity]}</p>
           <h3>${r.def.nameJa}</h3>
           <p>${r.def.name}</p>
-          <p>${r.def.nationJa}　${r.def.position}</p>
+          <p>${r.def.nationJa}</p>
           <p class="tag">${r.isNew ? "NEW" : "重複 → 経験値"}</p>
         </article>
       </div>
@@ -156,7 +184,31 @@ export class UI {
   }
 
   private miniCard(r: PullResult): string {
-    return `<div class="mini rarity-${r.rarity}">${portraitHtml(r.def.id, r.def.nameJa)}<b>${r.def.nameJa}</b><span>${RARITY_LABEL[r.rarity]} / ${r.def.position}</span></div>`;
+    const ovr = overallOf(r.def.stats, r.def.position);
+    return `
+      <div class="mini player-card rarity-${r.rarity}">
+        ${this.cardChrome(r.rarity)}
+        <div class="card-photo">
+          ${portraitHtml(r.def.id, r.def.nameJa)}
+          <div class="card-rating"><b>${ovr}</b><span>${r.def.position}</span></div>
+        </div>
+        <b>${r.def.nameJa}</b>
+        <span>${RARITY_LABEL[r.rarity]}</span>
+      </div>
+    `;
+  }
+
+  private cardChrome(rarity: Rarity): string {
+    const sparks = rarity === "S" || rarity === "L" || rarity === "E"
+      ? `<span class="card-sparks" aria-hidden="true"><i></i><i></i><i></i></span>`
+      : "";
+    return `<span class="card-foil" aria-hidden="true"></span><span class="card-shine" aria-hidden="true"></span>${sparks}`;
+  }
+
+  private revealSparks(rarity: Rarity): string {
+    if (rarity === "N") return "";
+    const count = rarity === "L" ? 10 : rarity === "S" ? 8 : rarity === "E" ? 6 : 4;
+    return `<div class="reveal-sparks" aria-hidden="true">${"<i></i>".repeat(count)}</div>`;
   }
 
   private topBar(coins: number, tickets: number): string {
@@ -262,10 +314,14 @@ export class UI {
     const ovr = effectiveOverall(o);
     return `
       <button class="player-card rarity-${def.rarity}" data-train="${o.uid}">
-        ${portraitHtml(def.id, def.nameJa)}
-        <header><span>${RARITY_LABEL[def.rarity]}</span><b>${ovr}</b></header>
+        ${this.cardChrome(def.rarity)}
+        <div class="card-photo">
+          ${portraitHtml(def.id, def.nameJa)}
+          <div class="card-rating"><b>${ovr}</b><span>${def.position}</span></div>
+        </div>
+        <p class="card-rarity">${RARITY_LABEL[def.rarity]}</p>
         <h3>${def.nameJa}</h3>
-        <p>${def.position}　${def.nationJa}</p>
+        <p>${def.nationJa}</p>
         <p>Lv ${o.level}　重複 ${o.dupes}</p>
       </button>
     `;
@@ -294,11 +350,15 @@ export class UI {
         <div>
           <button class="linkish" data-nav="collection">← 選手一覧</button>
           <article class="player-card big rarity-${def.rarity}">
-            ${portraitHtml(def.id, def.nameJa)}
-            <header><span>${RARITY_LABEL[def.rarity]}</span><b>${effectiveOverall(owned)}</b></header>
+            ${this.cardChrome(def.rarity)}
+            <div class="card-photo">
+              ${portraitHtml(def.id, def.nameJa)}
+              <div class="card-rating"><b>${effectiveOverall(owned)}</b><span>${def.position}</span></div>
+            </div>
+            <p class="card-rarity">${RARITY_LABEL[def.rarity]}</p>
             <h3>${def.nameJa}</h3>
             <p>${def.name}</p>
-            <p>${def.nationJa}　${def.position}</p>
+            <p>${def.nationJa}</p>
           </article>
           ${this.creditBlock(def.id)}
         </div>
@@ -387,7 +447,7 @@ export class UI {
 
   private pickCard(o: OwnedPlayer): string {
     const def = getFootballer(o.defId);
-    return `<button class="player-card rarity-${def.rarity}" data-pick="${o.uid}">${portraitHtml(def.id, def.nameJa)}<header><span>${def.position}</span><b>${effectiveOverall(o)}</b></header><h3>${def.nameJa}</h3></button>`;
+    return `<button class="player-card rarity-${def.rarity}" data-pick="${o.uid}">${this.cardChrome(def.rarity)}<div class="card-photo">${portraitHtml(def.id, def.nameJa)}<div class="card-rating"><b>${effectiveOverall(o)}</b><span>${def.position}</span></div></div><p class="card-rarity">${RARITY_LABEL[def.rarity]}</p><h3>${def.nameJa}</h3></button>`;
   }
 
   private tacticSelect(key: string, label: string, value: string, options: [string, string][]): string {
@@ -462,6 +522,29 @@ export class UI {
         <p class="controls-help">WASD移動 / Shiftダッシュ / Spaceパス / Lスルー / Jシュート</p>
       </div>
     `;
+  }
+
+  private onCardTilt(e: PointerEvent): void {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = (e.target as HTMLElement | null)?.closest(".player-card") as HTMLElement | null;
+    if (!card) {
+      this.clearCardTilt();
+      return;
+    }
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.setProperty("--tilt-x", `${(-y * 7).toFixed(2)}deg`);
+    card.style.setProperty("--tilt-y", `${(x * 9).toFixed(2)}deg`);
+    card.style.setProperty("--shine-x", `${((x + 0.5) * 100).toFixed(1)}%`);
+  }
+
+  private clearCardTilt(): void {
+    this.root.querySelectorAll<HTMLElement>(".player-card").forEach((card) => {
+      card.style.removeProperty("--tilt-x");
+      card.style.removeProperty("--tilt-y");
+      card.style.removeProperty("--shine-x");
+    });
   }
 
   private onClick(e: Event): void {
