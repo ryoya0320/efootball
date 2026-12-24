@@ -537,10 +537,29 @@
   .gachaBanner.theme-show{background:radial-gradient(circle at 50% 78%,#ff2db8,#5e12a8 55%,#1c0238)}
   .gachaBanner.theme-epic{background:radial-gradient(circle at 50% 78%,#c99a2e,#4a3408 55%,#140d02)}
   .gachaBanner.theme-big{background:radial-gradient(circle at 50% 78%,#ff7ad9,#5e12c9 48%,#12003d 80%)}
-  #featuredPreview{display:flex;gap:9px;justify-content:center;margin-top:9px}
+  #featuredPreview{display:flex;gap:9px;justify-content:center;margin-top:9px;align-items:flex-start}
   #featuredPreview .cardWrap{width:92px;cursor:pointer}
   #featuredPreview .cardWrap:active{transform:scale(.96)}
   .featuredLabel{text-align:center;color:#dbe7fa;font-size:11.5px;font-weight:900;letter-spacing:.14em;margin-top:9px}
+  .featuredHead{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:9px}
+  .featuredHead .featuredLabel{margin-top:0}
+  #ratesBtn{min-height:34px;padding:5px 14px;border-radius:10px;cursor:pointer;font-family:inherit;
+    border:1.5px solid #ffd94d;background:rgba(60,42,0,.75);color:#ffe98a;font-size:12.5px;font-weight:900}
+  #ratesBtn:active{transform:scale(.96)}
+  .pickupItem{width:92px;text-align:center}
+  .pickupItem .cardWrap{width:92px}
+  .pickupCaption{margin-top:4px;color:#fff;font-size:11px;font-weight:900;line-height:1.35}
+  .pickupCaption .puMeta{display:block;color:#bcd2f2}
+  .pickupCaption .puName{display:block;overflow-wrap:anywhere}
+  .pickupCaption .puRate{display:block;color:#ffd94d;font-size:11.5px}
+  .pickupCaption .puFolder{color:#7df2ff}
+  #ratesOverlay{z-index:46}
+  .ratesPanel{width:min(560px,96vw);max-height:94vh;display:flex;flex-direction:column;text-align:left}
+  .ratesTable{width:100%;border-collapse:collapse;font-size:14px;font-weight:800;color:#e6eefc}
+  .ratesTable th,.ratesTable td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.16);text-align:left}
+  .ratesTable td:last-child,.ratesTable th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .ratesNote{color:#bcd2f2;font-size:12.5px;font-weight:700;line-height:1.75;margin-top:10px}
+  .ratesNote b{color:#ffd94d}
 
   /* ---------- reveal intro演出 ---------- */
   #revealIntro{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -584,18 +603,27 @@
 
 
   @media (max-height:430px){
-    .bannerTabs{margin-bottom:6px;gap:5px}
-    .bannerTabs button{min-height:38px;font-size:12.5px;min-width:0;padding:4px 4px}
+    .panelWide{padding:9px 14px 10px}
+    .closeBtn{width:38px;height:38px;flex-basis:38px}
+    .bannerTabs{margin-bottom:5px;gap:5px}
+    .bannerTabs button{min-height:34px;font-size:12.5px;min-width:0;padding:3px 4px}
     .bannerTabs button small{font-size:9px}
-    .gachaBanner{min-height:158px}
-    .rateBox{font-size:11.5px;padding:6px 10px;line-height:1.55}
+    .gachaBanner{min-height:150px}
+    .rateBox{font-size:11px;padding:5px 9px;line-height:1.45}
     .featuredLabel{margin-top:4px;font-size:10.5px}
-    #featuredPreview{margin-top:4px;gap:7px}
-    #featuredPreview .cardWrap{width:63px}
-    .pullRow{margin-top:7px}
-    .pullBtn{min-height:52px;font-size:17px}
-    .panelHead{margin-bottom:6px}
-    #gachaMsg{margin-top:4px!important}
+    .featuredHead{margin-top:4px}
+    #ratesBtn{min-height:28px;font-size:11.5px;padding:2px 11px}
+    #featuredPreview{margin-top:3px;gap:7px}
+    #featuredPreview .cardWrap{width:46px}
+    .pickupItem{width:76px}
+    .pickupItem .cardWrap{width:46px;margin:0 auto}
+    .pickupCaption{font-size:9.5px;margin-top:2px;line-height:1.28}
+    .pickupCaption .puRate{font-size:9.5px}
+    .rateNote{display:none}
+    .pullRow{margin-top:6px}
+    .pullBtn{min-height:44px;font-size:16px}
+    .panelHead{margin-bottom:5px}
+    #gachaMsg{display:none}
   }
 
   /* ---------- reference-layout cards ---------- */
@@ -726,7 +754,7 @@
   <div id="chargeWrap"><div id="charge"></div></div>
   <div id="staminaWrap"><div id="stamina"></div></div>
   <div id="ctrlName"></div>
-  <div id="version">v1.1.1</div>
+  <div id="version">v1.1.2</div>
 </div>
 
 <div id="stickZone" class="hidden"></div>
@@ -745,7 +773,7 @@
         <h1 class="title">STRIKER <span class="accent">3D</span></h1>
         <div class="subtitle">7 対 7 ・ 3Dサッカー</div>
         <span class="coinBar"><span class="coinIcon">C</span><span class="coinVal">∞</span></span>
-        <div id="homeVersion">v1.1.1</div>
+        <div id="homeVersion">v1.1.2</div>
       </div>
       <div>
         <div class="menuGrid">
@@ -814,11 +842,11 @@
       <button class="closeBtn" data-close="gachaOverlay" aria-label="とじる">✕</button>
     </div>
     <div class="bannerTabs" id="bannerTabs">
-      <button data-banner="std" class="tab-std sel">スタンダード<small>OVR 68-85</small></button>
-      <button data-banner="fp" class="tab-fp">週間FP<small>OVR 82-91</small></button>
-      <button data-banner="show" class="tab-show">ショータイム<small>OVR 88-102</small></button>
-      <button data-banner="epic" class="tab-epic">エピック<small>OVR 92-100</small></button>
-      <button data-banner="big" class="tab-big">ビッグタイム<small>OVR 98-104</small></button>
+      <button data-banner="std" class="tab-std sel">スタンダード<small>ピックアップ計41%</small></button>
+      <button data-banner="fp" class="tab-fp">週間FP<small>ピックアップ計20%</small></button>
+      <button data-banner="show" class="tab-show">ショータイム<small>ピックアップ計14%</small></button>
+      <button data-banner="epic" class="tab-epic">エピック<small>ピックアップ計10%</small></button>
+      <button data-banner="big" class="tab-big">ビッグタイム<small>ピックアップ計4%</small></button>
     </div>
     <div class="gachaGrid">
       <div class="gachaBanner theme-std" id="gachaBannerVisual">
@@ -827,7 +855,10 @@
       </div>
       <div>
         <div class="rateBox" id="rateBox"></div>
-        <div class="featuredLabel" id="featuredLabel">ピックアップ選手</div>
+        <div class="featuredHead">
+          <div class="featuredLabel" id="featuredLabel">今週のピックアップ選手</div>
+          <button id="ratesBtn" type="button">確率を見る</button>
+        </div>
         <div id="featuredPreview"></div>
         <div class="pullRow">
           <button class="pullBtn one" id="pull1Btn">1回引く<small id="pull1Cost">100 コイン</small></button>
@@ -836,6 +867,16 @@
         <div id="gachaMsg" style="margin-top:8px;color:#ffd94d;font-weight:800;font-size:13px;min-height:1.2em"></div><span id="folderCount"></span>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ratesOverlay">
+  <div class="panel ratesPanel">
+    <div class="panelHead">
+      <h2 class="panelTitle">出現確率<small id="ratesSub">RATES</small></h2>
+      <button class="closeBtn" data-close="ratesOverlay" aria-label="とじる">✕</button>
+    </div>
+    <div class="scrollArea" id="ratesContent"></div>
   </div>
 </div>
 
@@ -923,6 +964,8 @@
         <li><b>Commit changes</b> を押す</li>
         <li>ゲームを開き直すと、ガチャに自動で出る</li>
       </ol>
+      入れたカードは、タイプが合うガチャの<b>ピックアップ選手</b>になって出やすくなるよ。
+      どのガチャからも全タイプが出るけど、確率はガチャごとに違う（「確率を見る」で確認できる）。
       <h3>ファイル名のルール</h3>
       <code>総合値_ポジション_タイプ_名前.png</code><br>
       例: <code>102_CF_SHOWTIME_Kaito.png</code><br>
@@ -2504,12 +2547,22 @@ var ROSTER=[
     kit:a[16],trim:a[17],pattern:a[18],num:a[19],crest:a[20]};
 });
 var TYPES={
-  std: {label:"スタンダード", en:"STANDARD",  cost1:100,cost10:900, min:68,max:85, guarantee:78, k:0.26, glow:"rgba(220,238,255,.85)", banner:"スタンダードスカウト", sub:"まずはここから ・ 全選手登場"},
-  fp:  {label:"週間FP",       en:"WEEKLY FP", cost1:100,cost10:900, min:82,max:91, guarantee:87, k:0.34, glow:"rgba(0,220,255,.9)",  banner:"週間ピックアップ", sub:"今週の絶好調選手 ・ 能力ブースト中"},
-  show:{label:"ショータイム", en:"SHOWTIME",  cost1:100,cost10:900, min:88,max:102,guarantee:96, k:0.4,  glow:"rgba(255,60,220,.9)", banner:"ショータイムスカウト", sub:"スキルが超強化されたスター"},
-  epic:{label:"エピック",     en:"EPIC",      cost1:150,cost10:1350,min:92,max:100,guarantee:97, k:0.45, glow:"rgba(255,200,60,.95)",banner:"エピックスカウト", sub:"伝説の黄金カード"},
-  big: {label:"ビッグタイム", en:"BIG TIME",  cost1:150,cost10:1350,min:98,max:104,guarantee:102, k:0.5,  glow:"rgba(255,140,255,.95)",banner:"ビッグタイムスカウト", sub:"OVR104の最強カード"}
+  std: {label:"スタンダード", en:"STANDARD",  cost1:100,cost10:900, min:68,max:85, guarantee:78, k:0.26, glow:"rgba(220,238,255,.85)", banner:"スタンダードスカウト", sub:"全タイプ登場 ・ スタンダードが一番出やすい"},
+  fp:  {label:"週間FP",       en:"WEEKLY FP", cost1:100,cost10:900, min:82,max:91, guarantee:87, k:0.34, glow:"rgba(0,220,255,.9)",  banner:"週間FPスカウト", sub:"全タイプ登場 ・ 今週のピックアップ3人"},
+  show:{label:"ショータイム", en:"SHOWTIME",  cost1:100,cost10:900, min:88,max:102,guarantee:96, k:0.4,  glow:"rgba(255,60,220,.9)", banner:"ショータイムスカウト", sub:"全タイプ登場 ・ 今週のピックアップ3人"},
+  epic:{label:"エピック",     en:"EPIC",      cost1:150,cost10:1350,min:92,max:100,guarantee:97, k:0.45, glow:"rgba(255,200,60,.95)",banner:"エピックスカウト", sub:"全タイプ登場 ・ 今週のピックアップ3人"},
+  big: {label:"ビッグタイム", en:"BIG TIME",  cost1:150,cost10:1350,min:98,max:104,guarantee:102, k:0.5,  glow:"rgba(255,140,255,.95)",banner:"ビッグタイムスカウト", sub:"全タイプ登場 ・ 今週のピックアップ3人"}
 };
+/* v1.1.2: every banner can drop every type, with a rarity gradient.
+   Values are the base type probabilities (%) for one normal pull. */
+var BANNER_RATES={
+  std: {std:82,fp:10,show:5, epic:2, big:1},
+  fp:  {std:45,fp:40,show:9, epic:4, big:2},
+  show:{std:40,fp:25,show:28,epic:5, big:2},
+  epic:{std:35,fp:25,show:18,epic:20,big:2},
+  big: {std:30,fp:25,show:22,epic:15,big:8}
+};
+var PICKUP_SHARE=0.5; // pickups take half of the featured type's share
 var TYPE_ORDER=["std","fp","show","epic","big"];
 var RAR_STARS={std:3,fp:4,show:5,epic:5,big:6};
 var BASE_ROSTER=ROSTER.slice();
@@ -2574,13 +2627,67 @@ addVariants("show",SHOW_IDS);
 addVariants("epic",EPIC_IDS);
 addVariants("big",BIG_IDS);
 var CARD_BY_ID={}; ROSTER.forEach(function(c){CARD_BY_ID[c.id]=c;});
-function bannerPool(type){
-  if(type==="fp"){
-    var base=FP_FEATURED.map(function(id){return CARD_BY_ID["fp_"+id];}).filter(Boolean);
-    return base.concat(ROSTER.filter(function(c){return c.folder&&c.type==="fp";}));
-  }
-  return ROSTER.filter(function(c){return c.type===type;});
+function escHTML(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
 }
+function typePool(type){return ROSTER.filter(function(c){return c.type===type;});}
+/* All five types can drop from every banner; BANNER_RATES decides how often. */
+function bannerPool(type){return ROSTER.slice();}
+/* Every banner has 3 weekly pickups of its featured type. Folder cards of
+   that type take pickup slots first, so the player's own card is featured. */
+var PICKUP_CANDIDATES={std:12,fp:10,show:9,epic:8,big:6};
+var PICKUP_SEED={std:101,fp:211,show:307,epic:401,big:503};
+var pickupCache={key:"",byBanner:{}};
+function pickupCards(banner){
+  var key=FP_WEEK+"|"+ROSTER.map(function(c){return c.id;}).join(",");
+  if(pickupCache.key!==key)pickupCache={key:key,byBanner:{}};
+  if(pickupCache.byBanner[banner])return pickupCache.byBanner[banner].slice();
+  var folder=typePool(banner).filter(function(c){return c.folder;})
+    .sort(function(a,b){return b.ovr-a.ovr||a.name.localeCompare(b.name);});
+  var result=folder.slice(0,3);
+  if(result.length<3){
+    var candidates;
+    if(banner==="fp"){
+      candidates=FP_FEATURED.map(function(id){return CARD_BY_ID["fp_"+id];}).filter(Boolean);
+    }else{
+      candidates=typePool(banner).filter(function(c){return !c.folder;})
+        .sort(function(a,b){return b.ovr-a.ovr||a.id.localeCompare(b.id);})
+        .slice(0,PICKUP_CANDIDATES[banner]);
+      candidates=seededShuffle(candidates,FP_WEEK*131+PICKUP_SEED[banner]*7919);
+    }
+    for(var i=0;i<candidates.length&&result.length<3;i++){
+      if(result.indexOf(candidates[i])<0)result.push(candidates[i]);
+    }
+  }
+  pickupCache.byBanner[banner]=result.slice();
+  return result;
+}
+function isPickup(c,banner){
+  if(!c||c.type!==banner)return false;
+  return pickupCards(banner).some(function(p){return p.id===c.id;});
+}
+/* Milder OVR slope inside the pickup group so a high-OVR pickup (especially
+   the player's folder card, boosted x3) still comes out at a real rate. */
+function pickupWeight(c){
+  var T=TYPES[c.type];
+  var w=Math.exp(-(clamp(c.ovr,T.min,T.max)-T.min)*T.k*0.4);
+  if(c.folder)w*=3;
+  return w;
+}
+function pickupShareOf(banner){
+  var pickups=pickupCards(banner);
+  var hasOthers=typePool(banner).some(function(c){return !isPickup(c,banner);});
+  return hasOthers?PICKUP_SHARE:1;
+}
+function pickupRate(banner,c){
+  if(!isPickup(c,banner))return 0;
+  var pickups=pickupCards(banner),total=0;
+  pickups.forEach(function(p){total+=pickupWeight(p);});
+  return BANNER_RATES[banner][banner]*pickupShareOf(banner)*pickupWeight(c)/total;
+}
+function fmtRate(pct){return pct.toFixed(2)+"%";}
 function isFeaturedFP(c){return c&&c.type==="fp"&&(c.folder||FP_FEATURED.indexOf(c.baseId)>=0);}
 var currentBanner="std";
 var SLOT_POS=["GK","DF","DF","MF","MF","FW","FW"];
@@ -2942,31 +3049,63 @@ function cardBackHTML(){
   return '<div class="cardBack"><div class="backBall"></div><div class="backText">STRIKER</div><div class="backSub">PLAYER CARD</div></div>';
 }
 
-/* ----- gacha logic ----- */
+/* ----- gacha logic (v1.1.2) ----- */
 function cardWeight(c){
   var T=TYPES[c.type];
-  var w=Math.exp(-(c.ovr-T.min)*T.k);
-  if(c.folder)w*=6; // 自分のフォルダカードが出やすいように
+  /* Higher OVR is rarer within its type; folder cards are weighted up. */
+  var w=Math.exp(-(clamp(c.ovr,T.min,T.max)-T.min)*T.k);
+  if(c.folder)w*=6;
   return w;
 }
-function rollFromPool(pool,forceTop){
-  var T=TYPES[currentBanner];
-  var cand=pool;
-  if(forceTop){
-    var top=pool.filter(function(c){return c.ovr>=T.guarantee;});
-    if(top.length)cand=top;
-  }
-  var total=0; cand.forEach(function(c){total+=cardWeight(c);});
+function weightedPick(cards,weightFn){
+  var total=0;
+  cards.forEach(function(c){total+=weightFn(c);});
   var r=Math.random()*total;
-  for(var i=0;i<cand.length;i++){r-=cardWeight(cand[i]);if(r<=0)return cand[i];}
-  return cand[cand.length-1];
+  for(var i=0;i<cards.length;i++){r-=weightFn(cards[i]);if(r<=0)return cards[i];}
+  return cards[cards.length-1];
 }
-function pullOne(forceTop){
-  var T=TYPES[currentBanner];
-  var pityHit=(save.pityByBanner[currentBanner]||0)>=29;
-  var c=rollFromPool(bannerPool(currentBanner),forceTop||pityHit);
-  if(c.ovr>=T.guarantee)save.pityByBanner[currentBanner]=0;
-  else save.pityByBanner[currentBanner]=(save.pityByBanner[currentBanner]||0)+1;
+function rollType(banner,fpOrAbove){
+  var rates=BANNER_RATES[banner],total=0;
+  TYPE_ORDER.forEach(function(t){
+    if(fpOrAbove&&t==="std")return;
+    total+=rates[t];
+  });
+  var r=Math.random()*total;
+  for(var i=0;i<TYPE_ORDER.length;i++){
+    var t=TYPE_ORDER[i];
+    if(fpOrAbove&&t==="std")continue;
+    r-=rates[t];
+    if(r<=0)return t;
+  }
+  return "big";
+}
+function rollPickup(banner){
+  return weightedPick(pickupCards(banner),pickupWeight);
+}
+function rollCardOfType(banner,type){
+  var pool=typePool(type);
+  if(type===banner){
+    var others=pool.filter(function(c){return !isPickup(c,banner);});
+    if(others.length&&Math.random()>=pickupShareOf(banner)){
+      return weightedPick(others,cardWeight);
+    }
+    return rollPickup(banner);
+  }
+  return weightedPick(pool,cardWeight);
+}
+/* mode: null = normal pull, "pickup" = pity guarantee,
+   "fpOrAbove" = 10-pull last slot (never Standard, same relative weights) */
+function rollCard(banner,mode){
+  if(mode==="pickup")return rollPickup(banner);
+  return rollCardOfType(banner,rollType(banner,mode==="fpOrAbove"));
+}
+function pullOne(mode){
+  var banner=currentBanner;
+  var pityHit=(save.pityByBanner[banner]||0)>=29;
+  var c=rollCard(banner,pityHit?"pickup":mode);
+  var gotPickup=isPickup(c,banner);
+  if(gotPickup)save.pityByBanner[banner]=0;
+  else save.pityByBanner[banner]=(save.pityByBanner[banner]||0)+1;
   save.totalPulls++;
   var isNew=!save.owned[c.id], dupText=null, refund=0;
   if(isNew){
@@ -2976,74 +3115,115 @@ function pullOne(forceTop){
     if(o.lv<5){o.lv++; dupText="Lv."+o.lv+" UP!";}
     else{refund={std:30,fp:50,show:70,epic:120,big:250}[c.type]; dupText="+"+refund+" コイン";}
   }
-  return {card:c,isNew:isNew,dupText:dupText,refund:refund};
+  return {card:c,isNew:isNew,dupText:dupText,refund:refund,isPickup:gotPickup};
 }
 function doPull(n){
-  var T=TYPES[currentBanner];
   save.coinsInfinite=true; // infinite coins: never deduct, never block
   $("gachaMsg").textContent="";
   var results=[];
   for(var i=0;i<n;i++){
-    var force=false;
-    if(n===10&&i===9&&!results.some(function(r){return r.card.ovr>=T.guarantee;}))force=true;
-    results.push(pullOne(force));
+    var mode=null;
+    if(n===10&&i===9)mode="fpOrAbove";
+    /* Standard banner: if pity would land on the 10th slot, take the
+       pickup on the 9th instead so the 10th stays FP-or-above. */
+    if(n===10&&i===8&&currentBanner==="std"&&(save.pityByBanner.std||0)===28)mode="pickup";
+    results.push(pullOne(mode));
   }
   persist(); refreshCoins();
   showReveal(results);
 }
-function bandRates(type){
-  var pool=bannerPool(type),T=TYPES[type],total=0;
-  var bands={top:{w:0,min:999,max:-1},mid:{w:0,min:999,max:-1},low:{w:0,min:999,max:-1}};
-  var below=pool.filter(function(c){return c.ovr<T.guarantee;}).map(function(c){return c.ovr;});
-  var midMin=below.length?Math.max.apply(null,below)-1:T.guarantee;
-  pool.forEach(function(c){
-    var w=cardWeight(c); total+=w;
-    var b=c.ovr>=T.guarantee?bands.top:(c.ovr>=midMin?bands.mid:bands.low);
-    b.w+=w; b.min=Math.min(b.min,c.ovr); b.max=Math.max(b.max,c.ovr);
-  });
-  function fmt(b){
-    if(b.max<0)return null;
-    return {pct:(b.w/total*100).toFixed(1)+"%",range:b.min===b.max?("OVR "+b.min):("OVR "+b.min+"-"+b.max)};
-  }
-  return {top:fmt(bands.top),mid:fmt(bands.mid),low:fmt(bands.low)};
+var TYPE_SHORT={std:"スタンダード",fp:"FP",show:"ショータイム",epic:"エピック",big:"ビッグタイム"};
+function renderRates(){
+  var banner=currentBanner,T=TYPES[banner],rates=BANNER_RATES[banner];
+  var pity=save.pityByBanner[banner]||0;
+  $("ratesSub").textContent=T.banner+" ・ 通常1回あたり";
+  var typeRows=TYPE_ORDER.map(function(t){
+    return "<tr><td>"+TYPES[t].label+(t===banner?"（ピックアップ対象）":"")+"</td><td>"+rates[t]+"%</td></tr>";
+  }).join("");
+  var pickupRows=pickupCards(banner).map(function(c){
+    return "<tr><td>"+escHTML(c.name)+(c.folder?"（フォルダ）":"")+
+      " ・ OVR "+c.ovr+" ・ "+posLetters(c)+"</td><td>"+fmtRate(pickupRate(banner,c))+"</td></tr>";
+  }).join("");
+  var fpTotal=100-rates.std;
+  var tenth=TYPE_ORDER.filter(function(t){return t!=="std";}).map(function(t){
+    return TYPE_SHORT[t]+" "+(rates[t]/fpTotal*100).toFixed(1)+"%";
+  }).join(" / ");
+  $("ratesContent").innerHTML=
+    '<table class="ratesTable"><tr><th>カードタイプ</th><th>確率</th></tr>'+typeRows+"</table>"+
+    '<div class="ratesNote"><b>今週のピックアップ3人</b>（合計 '+
+      (rates[banner]*pickupShareOf(banner)).toFixed(0)+"%）</div>"+
+    '<table class="ratesTable"><tr><th>ピックアップ選手</th><th>確率</th></tr>'+pickupRows+"</table>"+
+    '<div class="ratesNote">'+
+    "ピックアップ3人で、"+T.label+"の出現分の半分を占めるよ。同じタイプの中ではOVRが高いほど出にくく、フォルダカードは出やすくなってる。<br>"+
+    "あと<b>"+(30-pity)+"回</b>でピックアップ確定（ピックアップが出たらリセット）。<br>"+
+    "10連の10枚目はFP以上確定："+tenth+"<br>"+
+    "上の表は通常1回の確率で、天井と10連確定は別に働くよ。ピックアップは毎週交代（あと"+fpDaysLeft()+"日）。"+
+    "</div>";
 }
 function renderGachaBanner(){
-  var T=TYPES[currentBanner];
+  var T=TYPES[currentBanner],rates=BANNER_RATES[currentBanner];
   document.querySelectorAll("#bannerTabs button").forEach(function(b){
     b.classList.toggle("sel",b.getAttribute("data-banner")===currentBanner);
   });
   var visual=$("gachaBannerVisual");
   visual.className="gachaBanner theme-"+currentBanner;
   $("gachaBannerText").innerHTML=T.banner+"<small>"+T.sub+"</small>";
-  var rates=bandRates(currentBanner);
   var pity=save.pityByBanner[currentBanner]||0;
-  var extra=currentBanner==="fp"
-    ? "<br>今週のピックアップ8人（あと"+fpDaysLeft()+"日で交代）・絶好調ブースト 全能力+3"
-    : "";
-  var rateLine=[rates.top,rates.mid,rates.low].filter(Boolean).map(function(r){
-    return r.range+" <b>"+r.pct+"</b>";
+  var rateLine=TYPE_ORDER.map(function(t){
+    return '<span style="white-space:nowrap">'+TYPE_SHORT[t]+" <b>"+rates[t]+"%</b></span>";
   }).join("　");
-  $("rateBox").innerHTML=rateLine+"<br>"+
-    "10連はOVR "+T.guarantee+"以上1枚確定 / 確定まであと <b id=\"pityLeft\">"+(30-pity)+"</b> 回"+
-    "<div class=\"pityBar\"><div class=\"pityFill\" id=\"pityFill\" style=\"width:"+(pity/30*100)+"%\"></div></div>"+
-    "<span style=\"color:#9db9e6;font-size:11.5px\">ダブりはレベルアップ（最大Lv.5）"+extra+"</span>";
-  $("pull1Cost").textContent=T.cost1+" コイン";
-  $("pull10Cost").textContent=T.cost10+" コイン ・ OVR"+T.guarantee+"以上確定";
-  $("featuredLabel").textContent=currentBanner==="fp"?"今週のピックアップ選手":"ピックアップ選手";
-  var pool=bannerPool(currentBanner).slice().sort(function(a,b){return (b.folder?1:0)-(a.folder?1:0)||b.ovr-a.ovr;});
-  var feat=currentBanner==="fp"?pool.slice(0,3):pool.slice(0,3);
-  $("featuredPreview").innerHTML=feat.map(function(c){
-    return '<div class="cardWrap" data-id="'+c.id+'">'+cardHTML(c,{reveal:true})+'</div>';
+  $("rateBox").innerHTML="タイプ確率："+rateLine+"<br>"+
+    "あと <b id=\"pityLeft\">"+(30-pity)+"</b> 回でピックアップ確定 / 10連の10枚目はFP以上確定"+
+    '<div class="pityBar"><div class="pityFill" id="pityFill" style="width:'+(pity/30*100)+'%"></div></div>'+
+    "<span class=\"rateNote\" style=\"color:#9db9e6;font-size:11.5px\">ピックアップ3人で計"+
+    (rates[currentBanner]*pickupShareOf(currentBanner)).toFixed(0)+
+    "% ・ ダブりはレベルアップ（最大Lv.5）</span>";
+  $("pull1Cost").textContent="∞コイン（減らない）";
+  $("pull10Cost").textContent="∞コイン ・ 10枚目FP以上確定";
+  $("featuredLabel").textContent="今週のピックアップ3人（あと"+fpDaysLeft()+"日で交代）";
+  $("featuredPreview").innerHTML=pickupCards(currentBanner).map(function(c){
+    return '<div class="pickupItem"><div class="cardWrap" data-id="'+escHTML(c.id)+'">'+
+      cardHTML(c,{reveal:true})+'</div>'+
+      '<div class="pickupCaption"><span class="puMeta">OVR '+c.ovr+" "+posLetters(c)+"</span>"+
+      '<span class="puName">'+escHTML(c.name)+
+      (c.folder?' <span class="puFolder">フォルダ</span>':"")+"</span>"+
+      '<span class="puRate">出現率 '+fmtRate(pickupRate(currentBanner,c))+"</span></div></div>";
   }).join("");
   $("featuredPreview").querySelectorAll(".cardWrap").forEach(function(el){
     el.addEventListener("click",function(){
       var c=CARD_BY_ID[el.getAttribute("data-id")];
-      showDetail(c);
+      if(c)showDetail(c);
       sClick();
     });
   });
+  if(!$("ratesOverlay").classList.contains("hidden"))renderRates();
   refreshCoins();
 }
+/* Small read-only hook so the balance can be simulated/checked headlessly. */
+window.__STRIKER_GACHA__={
+  version:"v1.1.2",
+  rates:BANNER_RATES,
+  pickups:function(banner){
+    return pickupCards(banner).map(function(c){
+      return {id:c.id,name:c.name,ovr:c.ovr,pos:posLetters(c),type:c.type,
+        folder:!!c.folder,rate:pickupRate(banner,c)};
+    });
+  },
+  roll:function(banner,mode){
+    var c=rollCard(banner,mode||null);
+    return {id:c.id,name:c.name,ovr:c.ovr,type:c.type,folder:!!c.folder,
+      pickup:isPickup(c,banner)};
+  },
+  simulate:function(banner,n){
+    var counts={std:0,fp:0,show:0,epic:0,big:0},pickups=0;
+    for(var i=0;i<n;i++){
+      var c=rollCard(banner,null);
+      counts[c.type]++;
+      if(isPickup(c,banner))pickups++;
+    }
+    return {counts:counts,pickups:pickups};
+  }
+};
 /* ----- reveal ----- */
 var revealResults=[],revealFlipped=0;
 function sRiser(){
@@ -3298,6 +3478,10 @@ $("collBtn").addEventListener("click",function(){openPanel("collectionOverlay");
 $("squadBtn").addEventListener("click",function(){openPanel("squadOverlay");});
 $("pull1Btn").addEventListener("click",function(){audio();doPull(1);});
 $("pull10Btn").addEventListener("click",function(){audio();doPull(10);});
+$("ratesBtn").addEventListener("click",function(){
+  audio(); sClick(); renderRates();
+  $("ratesOverlay").classList.remove("hidden");
+});
 $("revealAllBtn").addEventListener("click",function(){
   var els=$("revealStage").querySelectorAll(".flipWrap:not(.flipped)");
   els.forEach(function(el,i){setTimeout(function(){flipCard(el);},i*130);});
