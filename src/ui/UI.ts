@@ -125,7 +125,9 @@ export class UI {
       <div class="reveal-summary">
         <h2>獲得選手</h2>
         <div class="card-grid">${results.map((r) => this.miniCard(r)).join("")}</div>
-        <button class="btn primary" id="reveal-close">閉じる</button>
+        <div class="reveal-actions">
+          <button class="btn primary" id="reveal-close">閉じる</button>
+        </div>
       </div>
     `;
     await new Promise<void>((resolve) => {
@@ -199,21 +201,25 @@ export class UI {
     const d = this.store.data;
     const ready = this.store.squadReady();
     return `
-      <section class="hero">
-        <p class="eyebrow">自分のクラブを育てる</p>
-        <h1>スカウトして、<br/>ピッチへ。</h1>
-        <p class="lead">コインで選手を迎え、育成と戦術を整えて試合に出ます。課金はありません。</p>
-        <div class="stat-pills">
-          <div><b>${this.store.uniqueCount()}</b><span>所持選手</span></div>
-          <div><b>${d.wins}-${d.draws}-${d.losses}</b><span>勝-分-敗</span></div>
-          <div><b>${d.goalsFor}</b><span>得点</span></div>
+      <section class="hero home-layout">
+        <div class="home-copy">
+          <p class="eyebrow">自分のクラブを育てる</p>
+          <h1>スカウトして、<br/>ピッチへ。</h1>
+          <p class="lead">コインで選手を迎え、育成と戦術を整えて試合に出ます。課金はありません。</p>
         </div>
-        <div class="cta-row">
-          <button class="btn primary" data-act="match">${ready ? "試合開始" : "スカッドを完成させる"}</button>
-          <button class="btn" data-nav="gacha">スカウトへ</button>
+        <div class="home-side">
+          <div class="stat-pills">
+            <div><b>${this.store.uniqueCount()}</b><span>所持選手</span></div>
+            <div><b>${d.wins}-${d.draws}-${d.losses}</b><span>勝-分-敗</span></div>
+            <div><b>${d.goalsFor}</b><span>得点</span></div>
+          </div>
+          <div class="cta-row">
+            <button class="btn primary" data-act="match">${ready ? "試合開始" : "スカッドを完成させる"}</button>
+            <button class="btn" data-nav="gacha">スカウトへ</button>
+          </div>
+          <p class="hint">${ready ? "準備完了。キックオフできます。" : `試合には11人が必要です（現在 ${d.squad.slots.filter(Boolean).length}/11）。`}</p>
+          <button class="linkish" data-act="reset">セーブデータを初期化</button>
         </div>
-        <p class="hint">${ready ? "準備完了。キックオフできます。" : `試合には11人が必要です（現在 ${d.squad.slots.filter(Boolean).length}/11）。`}</p>
-        <button class="linkish" data-act="reset">セーブデータを初期化</button>
       </section>
     `;
   }
@@ -223,14 +229,18 @@ export class UI {
       .map((r) => `<li><i style="background:${RARITY_COLOR[r]}"></i>${RARITY_LABEL[r]} ${(RARITY_RATES[r] * 100).toFixed(1)}%</li>`)
       .join("");
     return `
-      <section>
-        <h2>選手スカウト</h2>
-        <p class="lead">実在の選手名で登場します。能力値とカード枠はこのゲーム独自のものです。写真の出典は選手画面と写真タブに表示します。</p>
-        <ul class="rates">${rates}</ul>
-        <p class="hint">10回スカウトはエリート以上が1人以上確定します。重複は経験値になります。</p>
-        <div class="cta-row">
-          <button class="btn primary" data-act="pull1">1回 ${SINGLE_COST} コイン</button>
-          <button class="btn accent" data-act="pull10">10回 ${TEN_COST} コイン</button>
+      <section class="gacha-layout">
+        <div>
+          <h2>選手スカウト</h2>
+          <p class="lead">実在の選手名で登場します。能力値とカード枠はこのゲーム独自のものです。写真の出典は選手画面と写真タブに表示します。</p>
+          <ul class="rates">${rates}</ul>
+        </div>
+        <div class="gacha-actions">
+          <p class="hint">10回スカウトはエリート以上が1人以上確定します。重複は経験値になります。</p>
+          <div class="cta-row">
+            <button class="btn primary" data-act="pull1">1回 ${SINGLE_COST} コイン</button>
+            <button class="btn accent" data-act="pull10">10回 ${TEN_COST} コイン</button>
+          </div>
         </div>
       </section>
     `;
@@ -280,21 +290,25 @@ export class UI {
       .map(([k, v]) => `<div class="stat"><span>${k}</span><i><b style="width:${v}%"></b></i><em>${v}</em></div>`)
       .join("");
     return `
-      <section>
-        <button class="linkish" data-nav="collection">← 選手一覧</button>
-        <article class="player-card big rarity-${def.rarity}">
-          ${portraitHtml(def.id, def.nameJa)}
-          <header><span>${RARITY_LABEL[def.rarity]}</span><b>${effectiveOverall(owned)}</b></header>
-          <h3>${def.nameJa}</h3>
-          <p>${def.name}</p>
-          <p>${def.nationJa}　${def.position}</p>
-        </article>
-        ${this.creditBlock(def.id)}
-        <p>レベル ${owned.level}　経験値 ${owned.xp} / ${xpToNext(owned.level)}　重複 ${owned.dupes}</p>
-        <div class="stats">${rows}</div>
-        <div class="cta-row">
-          <button class="btn primary" data-act="ticket" data-uid="${owned.uid}">チケットで特訓</button>
-          <button class="btn" data-act="dupe" data-uid="${owned.uid}">重複を合成</button>
+      <section class="train-layout">
+        <div>
+          <button class="linkish" data-nav="collection">← 選手一覧</button>
+          <article class="player-card big rarity-${def.rarity}">
+            ${portraitHtml(def.id, def.nameJa)}
+            <header><span>${RARITY_LABEL[def.rarity]}</span><b>${effectiveOverall(owned)}</b></header>
+            <h3>${def.nameJa}</h3>
+            <p>${def.name}</p>
+            <p>${def.nationJa}　${def.position}</p>
+          </article>
+          ${this.creditBlock(def.id)}
+        </div>
+        <div>
+          <p>レベル ${owned.level}　経験値 ${owned.xp} / ${xpToNext(owned.level)}　重複 ${owned.dupes}</p>
+          <div class="stats">${rows}</div>
+          <div class="cta-row">
+            <button class="btn primary" data-act="ticket" data-uid="${owned.uid}">チケットで特訓</button>
+            <button class="btn" data-act="dupe" data-uid="${owned.uid}">重複を合成</button>
+          </div>
         </div>
       </section>
     `;
