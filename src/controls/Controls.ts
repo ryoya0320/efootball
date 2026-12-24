@@ -6,6 +6,7 @@ export class Controls {
   passPressed = false;
   throughPressed = false;
   shootPressed = false;
+  switchPressed = false;
   private keys = new Set<string>();
   private joyId: number | null = null;
   private joyOrigin = { x: 0, y: 0 };
@@ -16,11 +17,12 @@ export class Controls {
   constructor() {
     window.addEventListener("keydown", (e) => {
       this.keys.add(e.code);
-      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+      if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
       if (!this.enabled) return;
       if (e.code === "KeyK" || e.code === "Space") this.passPressed = true;
       if (e.code === "KeyL") this.throughPressed = true;
       if (e.code === "KeyJ" || e.code === "Enter") this.shootPressed = true;
+      if (e.code === "KeyQ" || e.code === "Tab") this.switchPressed = true;
     });
     window.addEventListener("keyup", (e) => this.keys.delete(e.code));
   }
@@ -86,6 +88,9 @@ export class Controls {
     tap("#btn-shoot", () => {
       this.shootPressed = true;
     });
+    tap("#btn-switch", () => {
+      this.switchPressed = true;
+    });
   }
 
   private updateStick(x: number, y: number): void {
@@ -132,6 +137,11 @@ export class Controls {
   consumeShoot(): boolean {
     const v = this.shootPressed;
     this.shootPressed = false;
+    return v;
+  }
+  consumeSwitch(): boolean {
+    const v = this.switchPressed;
+    this.switchPressed = false;
     return v;
   }
 }

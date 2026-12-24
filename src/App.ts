@@ -32,8 +32,8 @@ export class App {
       onTrainDupe: (uid) => this.trainDupe(uid),
       onReset: () => this.resetSave(),
     });
-    this.match.onHud = ({ time, score, hint }) => this.ui.updateMatchHud(time, score, hint);
-    this.match.onEnd = (result) => this.finishMatch(result.goalsFor, result.goalsAgainst, result.result);
+    this.match.onHud = ({ time, score, hint, player, stamina, half }) => this.ui.updateMatchHud(time, score, hint, player, stamina, half);
+    this.match.onEnd = (result) => this.finishMatch(result.goalsFor, result.goalsAgainst, result.result, result.scorers);
     this.ui.show("home");
     this.loop();
   }
@@ -70,7 +70,7 @@ export class App {
     this.match.start();
   }
 
-  private finishMatch(goalsFor: number, goalsAgainst: number, result: "win" | "draw" | "loss"): void {
+  private finishMatch(goalsFor: number, goalsAgainst: number, result: "win" | "draw" | "loss", scorers: string[]): void {
     this.controls.enabled = false;
     this.match.stop();
     const coins =
@@ -79,7 +79,7 @@ export class App {
     const tickets =
       result === "win" ? MATCH_REWARD.ticketWin : result === "draw" ? MATCH_REWARD.ticketDraw : MATCH_REWARD.ticketLoss;
     this.store.awardMatch(result, goalsFor, goalsAgainst, coins, tickets);
-    this.ui.showResult({ result, goalsFor, goalsAgainst, coins, tickets });
+    this.ui.showResult({ result, goalsFor, goalsAgainst, coins, tickets, scorers });
   }
 
   private trainTicket(uid: string): void {

@@ -75,13 +75,19 @@ export class UI {
     `;
   }
 
-  updateMatchHud(time: string, score: string, hint: string): void {
+  updateMatchHud(time: string, score: string, hint: string, player = "", stamina = 1, half = "前半"): void {
     const t = this.root.querySelector("#match-time");
     const s = this.root.querySelector("#match-score");
     const h = this.root.querySelector("#match-hint");
+    const p = this.root.querySelector("#match-player");
+    const bar = this.root.querySelector("#match-stamina") as HTMLElement | null;
+    const halfEl = this.root.querySelector("#match-half");
     if (t) t.textContent = time;
     if (s) s.textContent = score;
     if (h) h.textContent = hint;
+    if (p) p.textContent = player;
+    if (bar) bar.style.width = `${Math.round(stamina * 100)}%`;
+    if (halfEl) halfEl.textContent = half;
   }
 
   showResult(opts: {
@@ -90,6 +96,7 @@ export class UI {
     goalsAgainst: number;
     coins: number;
     tickets: number;
+    scorers?: string[];
   }): void {
     this.screen = "result";
     const title = opts.result === "win" ? "勝利" : opts.result === "draw" ? "引き分け" : "敗北";
@@ -100,6 +107,7 @@ export class UI {
           <p class="eyebrow">試合終了</p>
           <h1>${title}</h1>
           <p class="scoreline">${opts.goalsFor} - ${opts.goalsAgainst}</p>
+          <p class="hint">${opts.scorers?.length ? opts.scorers.join("　/　") : "得点者なし"}</p>
           <div class="reward-row">
             <div><span>コイン</span><strong>+${opts.coins}</strong></div>
             <div><span>特訓チケット</span><strong>+${opts.tickets}</strong></div>
@@ -115,18 +123,23 @@ export class UI {
   async playReveal(results: PullResult[]): Promise<void> {
     const overlay = document.createElement("div");
     overlay.className = "reveal";
-    overlay.innerHTML = `<div class="reveal-stage"><p class="reveal-kicker">スカウト開始</p><div class="orb"></div></div>`;
+    overlay.innerHTML = `<div class="reveal-stage"><p class="reveal-kicker">スカウト開始</p><div class="orb"></div><button class="btn reveal-skip" id="reveal-skip">演出を飛ばす</button></div>`;
     this.root.appendChild(overlay);
-    await wait(700);
-    for (let i = 0; i < results.length; i++) {
+    let skipped = false;
+    overlay.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("#reveal-skip")) skipped = true;
+    });
+    await wait(700, () => skipped);
+    for (let i = 0; i < results.length && !skipped; i++) {
       const r = results[i];
       const totalWait = r.rarity === "L" ? 1600 : r.rarity === "S" ? 1300 : r.rarity === "E" ? 1000 : 720;
       const buildup = r.rarity === "N" ? 180 : r.rarity === "R" ? 280 : r.rarity === "E" ? 380 : r.rarity === "S" ? 480 : 620;
       overlay.dataset.rarity = r.rarity;
       overlay.innerHTML = this.revealBuildup(r, i, results.length);
-      await wait(buildup);
+      await wait(buildup, () => skipped);
+      if (skipped) break;
       overlay.innerHTML = this.revealCard(r, i, results.length);
-      await wait(totalWait - buildup);
+      await wait(totalWait - buildup, () => skipped);
     }
     overlay.innerHTML = `
       <div class="reveal-summary">
@@ -156,6 +169,7 @@ export class UI {
         <div class="burst"></div>
         ${this.revealSparks(r.rarity)}
         <p class="reveal-call">${line}</p>
+        <button class="btn reveal-skip" id="reveal-skip">演出を飛ばす</button>
       </div>
     `;
   }
@@ -179,6 +193,7 @@ export class UI {
           <p>${r.def.nationJa}</p>
           <p class="tag">${r.isNew ? "NEW" : "重複 → 経験値"}</p>
         </article>
+        <button class="btn reveal-skip" id="reveal-skip">演出を飛ばす</button>
       </div>
     `;
   }
@@ -364,6 +379,7 @@ export class UI {
         </div>
         <div>
           <p>レベル ${owned.level}　経験値 ${owned.xp} / ${xpToNext(owned.level)}　重複 ${owned.dupes}</p>
+          <p class="hint">${owned.level >= 30 ? "最大レベルです。" : `次のレベルで総合 ${effectiveOverall({ ...owned, level: owned.level + 1 })}`}</p>
           <div class="stats">${rows}</div>
           <div class="cta-row">
             <button class="btn primary" data-act="ticket" data-uid="${owned.uid}">チケットで特訓</button>
@@ -377,6 +393,16 @@ export class UI {
   private squadView(): string {
     const formation = getFormation(this.store.data.squad.formation);
     const tactics = this.store.data.squad.tactics;
+    const pitch = formation.slots
+      .map((slot, i) => {
+        const uid = this.store.data.squad.slots[i];
+        const owned = uid ? this.store.ownedByUid(uid) : undefined;
+        const def = owned ? getFootballer(owned.defId) : null;
+        const left = ((slot.x + 1) / 2) * 100;
+        const top = ((1 - slot.z) / 2) * 100;
+        return `<button class="pitch-dot ${this.squadPickSlot === i ? "picking" : ""}" data-slot="${i}" style="left:${left}%;top:${top}%" title="${def ? def.nameJa : "空き"}">${slot.pos}</button>`;
+      })
+      .join("");
     const slots = formation.slots
       .map((slot, i) => {
         const uid = this.store.data.squad.slots[i];
@@ -407,7 +433,9 @@ export class UI {
             <button class="btn" data-act="clear-slot">この枠を空ける</button>
           </div>`;
     return `
-      <section>
+      <section class="squad-layout">
+        <div class="formation-pitch" aria-label="フォーメーション図">${pitch}</div>
+        <div>
         <h2>スカッドと戦術</h2>
         <div class="form-row">
           <label>フォーメーション
@@ -441,6 +469,7 @@ export class UI {
         </div>
         <div class="pitch-board">${slots}</div>
         ${picker}
+        </div>
       </section>
     `;
   }
@@ -509,9 +538,13 @@ export class UI {
           <span>ORBIT</span>
           <strong id="match-score">0 - 0</strong>
           <span>RED</span>
-          <em id="match-time">1:30</em>
+          <em><span id="match-half">前半</span> <span id="match-time">0:00</span></em>
         </div>
         <p id="match-hint" class="match-hint">キックオフ</p>
+        <div class="player-chip">
+          <b id="match-player"></b>
+          <i><b id="match-stamina"></b></i>
+        </div>
         <div id="stick-zone" class="stick-zone"><div id="stick" class="stick"><div id="knob" class="knob"></div></div></div>
         <div class="action-pad">
           <button id="btn-sprint" class="pad sprint">ダッシュ</button>
@@ -519,7 +552,8 @@ export class UI {
           <button id="btn-through" class="pad through">スルー</button>
           <button id="btn-shoot" class="pad shoot">シュート</button>
         </div>
-        <p class="controls-help">WASD移動 / Shiftダッシュ / Spaceパス / Lスルー / Jシュート</p>
+        <button id="btn-switch" class="pad switch">切替</button>
+        <p class="controls-help">WASD移動 / Shiftダッシュ / Spaceパス / Lスルー / Jシュート / Q切替</p>
       </div>
     `;
   }
@@ -603,6 +637,16 @@ export class UI {
   }
 }
 
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function wait(ms: number, skip?: () => boolean): Promise<void> {
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const tick = () => {
+      if (skip?.() || Date.now() - start >= ms) {
+        resolve();
+        return;
+      }
+      window.setTimeout(tick, 40);
+    };
+    tick();
+  });
 }

@@ -353,6 +353,69 @@ select { background: #0b1c2b; color: var(--text); border: 1px solid var(--line);
 .pad.pass { background: #1d4ed8; }
 .pad.through { background: #7c3aed; }
 .pad.shoot { background: #e11d48; }
+.pad.switch {
+  position: absolute;
+  left: calc(52px + env(safe-area-inset-left));
+  bottom: calc(148px + env(safe-area-inset-bottom));
+  width: 64px;
+  height: 64px;
+  background: #334155;
+  pointer-events: auto;
+  font-size: 13px;
+}
+.player-chip {
+  position: absolute;
+  left: calc(16px + env(safe-area-inset-left));
+  top: calc(58px + env(safe-area-inset-top));
+  min-width: 140px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(4, 16, 24, .78);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.player-chip b { display: block; font-size: 13px; }
+.player-chip i {
+  display: block;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.12);
+  overflow: hidden;
+}
+.player-chip i b { display: block; height: 100%; width: 100%; background: var(--teal); }
+.reveal-skip { margin-top: 12px; }
+.squad-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.formation-pitch {
+  position: relative;
+  height: 280px;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(34, 120, 72, .55), rgba(18, 78, 48, .7)),
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(255,255,255,.08) 27px 28px);
+  border: 1px solid rgba(255,255,255,.18);
+  overflow: hidden;
+}
+.pitch-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: rgba(4, 16, 24, .86);
+  color: var(--text);
+  border-radius: 50%;
+  padding: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+.pitch-dot.picking { outline: 2px solid var(--teal); }
 .controls-help { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,.7); }
 
 .result-panel { text-align: center; }
@@ -439,6 +502,9 @@ body.needs-rotate #ui, body.needs-rotate #game { visibility: hidden; }
   .credit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stick { width: 104px; height: 104px; left: calc(28px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); }
   .pad { width: 68px; height: 68px; font-size: 13px; }
+  .pad.switch { width: 56px; height: 56px; left: calc(44px + env(safe-area-inset-left)); bottom: calc(132px + env(safe-area-inset-bottom)); }
+  .formation-pitch { height: 220px; }
+  .squad-layout { grid-template-columns: 168px minmax(0, 1fr); }
   .scoreboard { width: min(360px, 56vw); }
   .scoreboard strong { font-size: 18px; }
   .controls-help { display: none; }
